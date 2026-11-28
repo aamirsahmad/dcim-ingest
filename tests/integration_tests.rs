@@ -7,13 +7,13 @@ use chrono::{Datelike, NaiveDate, Timelike};
 use tempfile::tempdir;
 
 use dcim_ingest::device::{
-    find_sd_card_in_dirs, parse_udisksctl_mount_point, parse_unmounted_removable_partitions,
-    RemovablePartition,
+    RemovablePartition, find_sd_card_in_dirs, parse_udisksctl_mount_point,
+    parse_unmounted_removable_partitions,
 };
 use dcim_ingest::importer::{ImportConfig, MediaImporter};
 use dcim_ingest::log::Logger;
 use dcim_ingest::media::{
-    file_md5, find_all_media, get_media_date, is_photo_file, is_video_file, MediaType,
+    MediaType, file_md5, find_all_media, get_media_date, is_photo_file, is_video_file,
 };
 
 /// Build a minimal valid little-endian TIFF container (the container format used by `.ARW`,

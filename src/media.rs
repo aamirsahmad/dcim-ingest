@@ -89,21 +89,21 @@ pub fn find_all_media(
         }
     }
 
-    if let Some(video_dir) = video_source {
-        if video_dir.exists() {
-            logger.verbose(&format!("Scanning videos in {}", video_dir.display()));
-            for entry in WalkDir::new(video_dir).follow_links(false) {
-                match entry {
-                    Ok(e) if e.file_type().is_file() && is_video_file(e.path()) => {
-                        files.push(MediaFile {
-                            path: e.into_path(),
-                            media_type: MediaType::Video,
-                        });
-                    }
-                    Ok(_) => {}
-                    Err(err) => {
-                        logger.error(&format!("Error scanning video directory: {err}"));
-                    }
+    if let Some(video_dir) = video_source
+        && video_dir.exists()
+    {
+        logger.verbose(&format!("Scanning videos in {}", video_dir.display()));
+        for entry in WalkDir::new(video_dir).follow_links(false) {
+            match entry {
+                Ok(e) if e.file_type().is_file() && is_video_file(e.path()) => {
+                    files.push(MediaFile {
+                        path: e.into_path(),
+                        media_type: MediaType::Video,
+                    });
+                }
+                Ok(_) => {}
+                Err(err) => {
+                    logger.error(&format!("Error scanning video directory: {err}"));
                 }
             }
         }
@@ -121,10 +121,10 @@ pub fn get_media_date(
     media_type: MediaType,
     logger: &Logger,
 ) -> Option<NaiveDateTime> {
-    if media_type == MediaType::Photo {
-        if let Some(exif_dt) = read_exif_date(path, logger) {
-            return Some(exif_dt);
-        }
+    if media_type == MediaType::Photo
+        && let Some(exif_dt) = read_exif_date(path, logger)
+    {
+        return Some(exif_dt);
     }
 
     read_file_mtime(path, logger)
@@ -164,8 +164,8 @@ fn read_exif_date(path: &Path, logger: &Logger) -> Option<NaiveDateTime> {
         if let Some(field) = exif_data.get_field(tag, exif::In::PRIMARY) {
             if let exif::Value::Ascii(ref entries) = field.value {
                 for raw in entries {
-                    if let Ok(dt) = exif::DateTime::from_ascii(raw) {
-                        if let Some(naive) = NaiveDate::from_ymd_opt(
+                    if let Ok(dt) = exif::DateTime::from_ascii(raw)
+                        && let Some(naive) = NaiveDate::from_ymd_opt(
                             i32::from(dt.year),
                             u32::from(dt.month),
                             u32::from(dt.day),
@@ -176,15 +176,15 @@ fn read_exif_date(path: &Path, logger: &Logger) -> Option<NaiveDateTime> {
                                 u32::from(dt.minute),
                                 u32::from(dt.second),
                             )
-                        }) {
-                            return Some(naive);
-                        }
+                        })
+                    {
+                        return Some(naive);
                     }
 
-                    if let Ok(s) = std::str::from_utf8(raw) {
-                        if let Some(naive) = parse_exif_date_str(s) {
-                            return Some(naive);
-                        }
+                    if let Ok(s) = std::str::from_utf8(raw)
+                        && let Some(naive) = parse_exif_date_str(s)
+                    {
+                        return Some(naive);
                     }
                 }
             }

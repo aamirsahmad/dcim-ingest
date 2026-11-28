@@ -1,8 +1,8 @@
 [package]
 name = "dcim-ingest"
 version = "0.1.0"
-edition = "2021"
-rust-version = "1.85"
+edition = "2024"
+rust-version = "1.100"
 authors = ["Aamir Ahmad <aamirahmad@outlook.com>"]
 description = "Automatically imports and organizes photos and videos from Sony A7IV (and other) SD cards by date"
 readme = "README.md"

@@ -285,12 +285,12 @@ pub fn prompt_and_mount_sd_card() -> Option<PathBuf> {
             return None;
         }
 
-        if let Ok(index) = choice.parse::<usize>() {
-            if (1..=partitions.len()).contains(&index) {
-                let mp = mount_partition(&partitions[index - 1].name);
-                println!();
-                return mp;
-            }
+        if let Ok(index) = choice.parse::<usize>()
+            && (1..=partitions.len()).contains(&index)
+        {
+            let mp = mount_partition(&partitions[index - 1].name);
+            println!();
+            return mp;
         }
 
         eprintln!(

@@ -18,10 +18,10 @@ fn main() -> ExitCode {
         None => {
             let mut found = find_sd_card_paths(&[], &logger);
 
-            if found.dcim.is_none() {
-                if let Some(mounted_root) = prompt_and_mount_sd_card() {
-                    found = find_sd_card_paths(&[mounted_root], &logger);
-                }
+            if found.dcim.is_none()
+                && let Some(mounted_root) = prompt_and_mount_sd_card()
+            {
+                found = find_sd_card_paths(&[mounted_root], &logger);
             }
 
             let Some(dcim) = found.dcim else {

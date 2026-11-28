@@ -19,11 +19,11 @@ impl Logger {
     }
 
     fn emit(pb: Option<&ProgressBar>, line: &str) {
-        if let Some(bar) = pb {
-            if !bar.is_hidden() {
-                bar.println(line);
-                return;
-            }
+        if let Some(bar) = pb
+            && !bar.is_hidden()
+        {
+            bar.println(line);
+            return;
         }
         eprintln!("{line}");
     }

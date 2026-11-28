@@ -5,10 +5,10 @@ use std::time::{Duration, Instant};
 use indicatif::{ProgressBar, ProgressStyle};
 use owo_colors::{OwoColorize, Stream};
 
-use crate::log::{format_bytes, format_duration, Logger};
+use crate::log::{Logger, format_bytes, format_duration};
 use crate::media::{
-    copy_preserving_times, file_md5, file_name_lossy, find_all_media, get_media_date, MediaFile,
-    MediaType,
+    MediaFile, MediaType, copy_preserving_times, file_md5, file_name_lossy, find_all_media,
+    get_media_date,
 };
 
 /// Configuration for a media import run.
