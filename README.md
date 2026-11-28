@@ -1,103 +1,107 @@
-# Media Import Tool for Sony A7IV
+# dcim-ingest
 
-Automatically imports and organizes photos and videos from Sony A7IV SD card by date.
+A fast, zero-runtime-dependency Rust CLI that automatically imports and organizes photos and videos from Sony A7IV (and other) SD cards by date.
+
+## Installation
+
+Install directly from [crates.io](https://crates.io/crates/dcim-ingest) on any macOS or Linux machine with Rust/Cargo:
+
+```bash
+cargo install dcim-ingest
+```
+
+Or install from a local checkout:
+
+```bash
+cargo install --path .
+```
 
 ## Quick Start
 
 ```bash
-# Setup (one time)
-make setup
+# Preview what would be copied (auto-detects mounted SD card)
+dcim-ingest --dry-run ~/Pictures/Camera
 
-# Use
-make dry-run DEST=~/Pictures/Camera
-make run DEST=~/Pictures/Camera
+# Import photos and videos
+dcim-ingest ~/Pictures/Camera
 ```
 
 ## Features
 
-- Auto-detects SD card (photos from DCIM, videos from PRIVATE/M4ROOT/CLIP)
-- On Linux, if no mounted card is found, lists unmounted removable partitions and offers to mount one (via `udisksctl`, no root needed)
-- Organizes by date: `YEAR/MONTH/DAY/pictures/` and `YEAR/MONTH/DAY/videos/`
-- Duplicate detection via MD5 hash
-- Progress bar
-- Cross-platform (macOS and Linux)
+- **Auto-detects SD cards** on macOS (`/Volumes`) and Linux (`/media/$USER`, `/media`, `/mnt`, `/run/media/$USER`)
+  - Photos from `DCIM/`
+  - Videos from `PRIVATE/M4ROOT/CLIP/` (Sony AVCHD/XAVC layout)
+- **Interactive Linux partition mounting**: if no mounted card is found on Linux, lists unmounted removable hotplug partitions via `lsblk` and offers to mount one with `udisksctl` (no root required)
+- **Date-based organization**: `YEAR/MONTH/DAY/pictures/` and `YEAR/MONTH/DAY/videos/`
+  - Photos use EXIF `DateTimeOriginal` (with `DateTimeDigitized`, `DateTime`, and file mtime fallbacks) — natively parses Sony `.ARW`, `.JPG`, `.DNG`, and `.TIF`/`.TIFF` in pure Rust
+  - Videos use file modification time
+- **MD5 duplicate detection & collision handling**: skips identical files and appends `_1`, `_2`, ... when distinct files share a name
+- **Preserves file timestamps** (access & modification times)
+- **Progress bar & colored output** (respects `NO_COLOR` and non-TTY streams)
+- **Cross-platform** single static-like binary for macOS and Linux
 
-## Manual Source
-
-If auto-detection fails:
-
-```bash
-make run DEST=~/Pictures/Camera SOURCE=/Volumes/SD/DCIM VIDEO_SOURCE=/Volumes/SD/PRIVATE/M4ROOT/CLIP
-```
-
-## Make Commands
+## Usage
 
 ```bash
-make setup      # Initial setup
-make install    # Update dependencies
-make run        # Import media (requires DEST=path)
-make dry-run    # Preview without copying
-make clean      # Remove venv
-make help       # Show help
+# Auto-detect SD card
+dcim-ingest ~/Pictures/Camera
 
-# Development
-make install-dev  # Install development dependencies (linting tools)
-make lint         # Run linters (flake8, pylint)
-make format       # Format code (black, isort)
-make check        # Check formatting and run linters
+# Dry run
+dcim-ingest --dry-run ~/Pictures/Camera
+
+# Specify sources manually
+dcim-ingest \
+  --source /Volumes/SD_CARD/DCIM \
+  --video-source /Volumes/SD_CARD/PRIVATE/M4ROOT/CLIP \
+  ~/Pictures/Camera
+
+# Verbose logging
+dcim-ingest -v ~/Pictures/Camera
 ```
 
-## Direct Python Usage
+### Options
+
+| Flag | Short | Description |
+| --- | --- | --- |
+| `<DESTINATION>` | | Destination directory for organized photos and videos |
+| `--source <PATH>` | `-s` | Photo source directory (`DCIM`). Auto-detected if omitted |
+| `--video-source <PATH>` | | Video source directory (`PRIVATE/M4ROOT/CLIP`). Auto-detected if omitted |
+| `--dry-run` | `-n` | Show what would be copied without actually copying |
+| `--verbose` | `-v` | Enable verbose debug logging |
+| `--help` | `-h` | Show help message |
+| `--version` | `-V` | Show version |
+
+## Supported File Formats
+
+- **Photos**: `ARW`, `JPG`, `JPEG`, `DNG`, `TIF`, `TIFF`
+- **Videos**: `MP4`, `MOV`, `MTS`, `M2TS`
+
+## Why Are Videos in a Different Location?
+
+Sony cameras use the AVCHD/XAVC folder structure: photos are stored under `DCIM/`, while videos are stored under `PRIVATE/M4ROOT/CLIP/`.
+
+## Development
 
 ```bash
-source venv/bin/activate
-python media_importer.py ~/Pictures/Camera
-python media_importer.py --dry-run ~/Pictures/Camera
-python media_importer.py --source /path/to/DCIM --video-source /path/to/CLIP ~/Pictures/Camera
+make check     # cargo fmt --check, cargo clippy, cargo test
+make format    # cargo fmt
+make test      # cargo test
+make install   # cargo install --path .
 ```
 
-## File Formats
+## Publishing to crates.io
 
-- Photos: ARW, JPG, JPEG, DNG, TIF
-- Videos: MP4, MOV, MTS, M2TS
+```bash
+# Authenticate once with your crates.io API token
+cargo login
 
-## Why Videos in Different Location?
+# Verify the package contents and build cleanly
+cargo publish --dry-run
 
-Sony uses AVCHD/XAVC standard: photos go in DCIM, videos in PRIVATE/M4ROOT/CLIP.
+# Publish
+cargo publish
+```
 
 ## License
 
-MIT License - free to use, modify, and distribute.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-### How to Contribute
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Install dev dependencies: `make install-dev`
-5. Format your code: `make format`
-6. Run linters: `make lint`
-7. Test your changes on both macOS and Linux if possible
-8. Commit your changes (`git commit -m 'Add amazing feature'`)
-9. Push to the branch (`git push origin feature/amazing-feature`)
-10. Open a Pull Request
-
-### Reporting Issues
-
-Please use GitHub Issues to report bugs or request features. Include:
-- Operating system (macOS/Linux)
-- Python version
-- Steps to reproduce
-- Expected vs actual behavior
-
-### Code Style
-
-- Follow PEP 8 guidelines
-- Add docstrings to new functions
-- Keep code readable and maintainable
-
-
+MIT License — see [LICENSE](LICENSE).
