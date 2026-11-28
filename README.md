@@ -83,10 +83,10 @@ Sony cameras use the AVCHD/XAVC folder structure: photos are stored under `DCIM/
 ## Development
 
 ```bash
-make check     # cargo fmt --check, cargo clippy, cargo test
-make format    # cargo fmt
-make test      # cargo test
-make install   # cargo install --path .
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets
+cargo install --path .
 ```
 
 ## Publishing to crates.io

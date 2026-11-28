@@ -10,7 +10,7 @@ repository = "https://github.com/aamirsahmad/dcim-ingest"
 license = "MIT"
 keywords = ["photography", "exif", "dcim", "sd-card", "cli"]
 categories = ["command-line-utilities", "multimedia::images"]
-exclude = [".github/", ".claude/", "Makefile"]
+exclude = [".github/", ".claude/"]
 
 [[bin]]
 name = "dcim-ingest"
