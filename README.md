@@ -32,6 +32,7 @@ dcim-ingest ~/Pictures/Camera
   - Photos from `DCIM/`
   - Videos from `PRIVATE/M4ROOT/CLIP/` (Sony AVCHD/XAVC layout)
 - **Interactive Linux partition mounting**: if no mounted card is found on Linux, lists unmounted removable hotplug partitions via `lsblk` and offers to mount one with `udisksctl` (no root required)
+- **Safe SD card ejection**: prompts to safely eject the SD card after copying completes, or ejects automatically with `--eject` (`-e`) via `diskutil eject` on macOS and `udisksctl unmount` + `udisksctl power-off` on Linux (use `--no-eject` to skip the prompt)
 - **Date-based organization**: `YEAR/MONTH/DAY/pictures/` and `YEAR/MONTH/DAY/videos/`
   - Photos use EXIF `DateTimeOriginal` (with `DateTimeDigitized`, `DateTime`, and file mtime fallbacks) — natively parses Sony `.ARW`, `.JPG`, `.DNG`, and `.TIF`/`.TIFF` in pure Rust
   - Videos use file modification time
@@ -43,8 +44,11 @@ dcim-ingest ~/Pictures/Camera
 ## Usage
 
 ```bash
-# Auto-detect SD card
+# Auto-detect SD card (prompts to eject after copying)
 dcim-ingest ~/Pictures/Camera
+
+# Import and automatically eject the SD card when done
+dcim-ingest --eject ~/Pictures/Camera
 
 # Dry run
 dcim-ingest --dry-run ~/Pictures/Camera
@@ -67,6 +71,8 @@ dcim-ingest -v ~/Pictures/Camera
 | `--source <PATH>` | `-s` | Photo source directory (`DCIM`). Auto-detected if omitted |
 | `--video-source <PATH>` | | Video source directory (`PRIVATE/M4ROOT/CLIP`). Auto-detected if omitted |
 | `--dry-run` | `-n` | Show what would be copied without actually copying |
+| `--eject` | `-e` | Eject the SD card automatically after copying without prompting |
+| `--no-eject` | | Do not prompt to eject the SD card after copying |
 | `--verbose` | `-v` | Enable verbose debug logging |
 | `--help` | `-h` | Show help message |
 | `--version` | `-V` | Show version |
